@@ -4,7 +4,7 @@
 
 ## Overview
 
-Day 1 of the RISC-V Architecture Workshop focuses on understanding the fundamentals of computer architecture, Instruction Set Architecture (ISA), Application Binary Interface (ABI), RISC-V GNU compiler toolchain, compiler optimization, assembly-level instruction analysis and integer representation.
+Day 1 of the RISC-V Architecture Workshop conducted by VLSI System Design (VSD) focuses on understanding computer architecture, Instruction Set Architecture (ISA), Application Binary Interface (ABI), GNU compiler toolchain, compiler optimization, assembly-level instruction analysis and integer representation.
 
 The practical session involves compiling a C program using both the native GCC compiler and the RISC-V GNU cross-compiler, analyzing the generated assembly instructions and executing the RISC-V executable using the Spike ISA simulator.
 
@@ -124,7 +124,7 @@ The linker combines object files and required libraries to generate an executabl
 
 Hardware executes machine instructions using components such as:
 
-- Arithmetic Logic Unit.
+- Arithmetic Logic Unit (ALU).
 - Registers.
 - Control unit.
 - Memory.
@@ -219,35 +219,15 @@ LP64 specifies that long integers and pointers are 64 bits wide, while the stand
 | long long | 64 bits |
 | Pointer | 64 bits |
 
-The LP64 ABI uses integer registers for argument passing according to its calling conventions.
-
 ### Difference Between ISA and ABI
 
 | ISA | ABI |
 |---|---|
 | Instruction Set Architecture | Application Binary Interface |
 | Defines the software-visible processor architecture | Defines binary-level software conventions |
-| Specifies machine instructions | Specifies calling conventions and data representation |
+| Specifies machine instructions | Specifies calling conventions |
 | Defines architectural registers | Defines how registers are used by software |
 | Example: RV64I | Example: LP64 |
-
-### RISC-V Integer Registers and ABI Names
-
-| Register | ABI Name | Function |
-|---|---|---|
-| x0 | zero | Constant zero |
-| x1 | ra | Return address |
-| x2 | sp | Stack pointer |
-| x3 | gp | Global pointer |
-| x4 | tp | Thread pointer |
-| x5–x7 | t0–t2 | Temporary registers |
-| x8 | s0/fp | Saved register or frame pointer |
-| x9 | s1 | Saved register |
-| x10–x17 | a0–a7 | Function arguments |
-| x18–x27 | s2–s11 | Saved registers |
-| x28–x31 | t3–t6 | Temporary registers |
-
-Registers a0 and a1 are also used to return values from functions.
 
 ---
 
@@ -289,6 +269,24 @@ RV64I is the 64-bit base integer instruction set used in this experiment.
 ### RISC-V Register Organization
 
 ![RISC-V Register Organization](./registers.png)
+
+### RISC-V Integer Registers and ABI Names
+
+| Register | ABI Name | Function |
+|---|---|---|
+| x0 | zero | Constant zero |
+| x1 | ra | Return address |
+| x2 | sp | Stack pointer |
+| x3 | gp | Global pointer |
+| x4 | tp | Thread pointer |
+| x5–x7 | t0–t2 | Temporary registers |
+| x8 | s0/fp | Saved register or frame pointer |
+| x9 | s1 | Saved register |
+| x10–x17 | a0–a7 | Function arguments |
+| x18–x27 | s2–s11 | Saved registers |
+| x28–x31 | t3–t6 | Temporary registers |
+
+Registers a0 and a1 are also used to return values from functions.
 
 ### Difference Between RV32I and RV64I
 
@@ -370,7 +368,7 @@ sum of numbers from 1 to 600 is 180300
 
 The sum of the first N natural numbers is given by:
 
-S = N(N + 1) / 2
+$$S = \frac{N(N+1)}{2}$$
 
 Substituting N = 600:
 
@@ -388,7 +386,7 @@ The theoretical result matches the practical output.
 
 ### Experimental Screenshot
 
-![Native GCC Compilation and Execution](./Screenshot%202026-12-14%20092604.webp)
+![Native GCC Compilation and Execution](./Screenshot%202026-12-14%20092604.png)
 
 The C program was successfully compiled and executed using the native GCC compiler in the Ubuntu virtual machine.
 
@@ -423,23 +421,23 @@ riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -o sum1ton.o sum1ton.c
 
 | Command or Flag | Description |
 |---|---|
-| riscv64-unknown-elf-gcc | RISC-V GNU cross-compiler |
-| -O1 | Enables level 1 compiler optimization |
-| -mabi=lp64 | Selects the LP64 Application Binary Interface |
-| -march=rv64i | Targets the 64-bit base integer instruction set |
-| -o | Specifies the output filename |
-| sum1ton.o | Generated RISC-V executable |
-| sum1ton.c | Input C source file |
+| `riscv64-unknown-elf-gcc` | RISC-V GNU cross-compiler |
+| `-O1` | Enables level 1 compiler optimization |
+| `-mabi=lp64` | Selects the LP64 Application Binary Interface |
+| `-march=rv64i` | Targets the 64-bit base integer instruction set |
+| `-o` | Specifies the output filename |
+| `sum1ton.o` | Generated RISC-V executable |
+| `sum1ton.c` | Input C source file |
 
 Although the output file has a `.o` extension, it is a linked ELF executable because the `-c` flag is not specified.
 
 To generate only an object file, the following command can be used:
 
 ```bash
-riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -c sum1ton.c -o sum1ton.o
+riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -c sum1ton.c -o sum1ton_obj.o
 ```
 
-This object-only compilation command is provided for reference. The linked executable is required for the Spike experiment.
+The above command is provided for reference. A linked executable is required for the Spike experiment.
 
 ### Native Compilation vs Cross-Compilation
 
@@ -504,7 +502,7 @@ It can perform:
 
 The `-Ofast` flag enables aggressive compiler optimization, including optimizations that may not strictly comply with all language-standard requirements.
 
-It includes the optimizations associated with `-O3` along with additional optimizations.
+It includes optimizations associated with `-O3` along with additional optimizations.
 
 ### Compilation Using -O1
 
@@ -576,15 +574,17 @@ To locate the main function, search using:
 | mv | Move register pseudo-instruction |
 | jalr | Jump and link register |
 
+---
+
 ### Observation 1 – Disassembly With 12 Instructions
 
-![RISC-V Disassembly With 12 Instructions](./Screenshot%202026-12-14%20094444.webp)
+![RISC-V Disassembly With 12 Instructions](./Screenshot%202026-12-14%20094444.png)
 
 From the disassembly:
 
-- Starting address of main function: 0x100B0
-- Starting address of next function: 0x100E0
-- Size of each displayed instruction: 4 bytes
+- Starting address of main function: `0x100B0`
+- Starting address of next function: `0x100E0`
+- Size of each displayed instruction: 4 bytes.
 
 ### Instruction Count Calculation
 
@@ -647,6 +647,18 @@ The calculated value is passed to the printf function through the argument regis
 
 The register a1 contains the value 600, while a0 contains the address of the format string.
 
+### Function Calling and Stack Operations
+
+| Instruction | Operation |
+|---|---|
+| addi sp,sp,-16 | Allocates 16 bytes of stack space |
+| sd ra,8(sp) | Saves the return address on the stack |
+| jal ra,1040c | Calls the printf function |
+| ld ra,8(sp) | Restores the return address |
+| li a0,0 | Sets the return value of main to zero |
+| addi sp,sp,16 | Restores the stack pointer |
+| ret | Returns from the function |
+
 ### Observations
 
 - The main function contains 12 static instructions.
@@ -659,13 +671,13 @@ The register a1 contains the value 600, while a0 contains the address of the for
 
 ### Observation 2 – Disassembly With 15 Instructions
 
-![RISC-V Disassembly With 15 Instructions](./Screenshot%202026-12-14%20094911.webp)
+![RISC-V Disassembly With 15 Instructions](./Screenshot%202026-12-14%20094911.png)
 
 From the disassembly:
 
-- Starting address of main function: 0x10184
-- Starting address of next function: 0x101C0
-- Size of each displayed instruction: 4 bytes
+- Starting address of main function: `0x10184`
+- Starting address of next function: `0x101C0`
+- Size of each displayed instruction: 4 bytes.
 
 ### Instruction Count Calculation
 
@@ -723,6 +735,8 @@ bnez  a5,10190
 Unlike the first observation, the second disassembly retains a decrement-and-branch loop.
 
 However, the calculated sum is still constructed as a constant.
+
+---
 
 ### Comparison of Both Disassembly Observations
 
@@ -801,7 +815,13 @@ Dynamic instructions in main = 1200 + 13
 
 Observation 1 has no loop in main, so its 12 instructions execute once during normal execution.
 
-These are calculated dynamic instruction counts for main only, excluding instructions executed inside printf, startup routines and other library functions. They are not measured simulation results.
+| Parameter | Observation 1 | Observation 2 |
+|---|---|---|
+| Static instructions | 12 | 15 |
+| Calculated dynamic instructions in main | 12 | 1213 |
+| Code size | 48 bytes | 60 bytes |
+
+These dynamic instruction counts are calculated from the displayed assembly and exclude instructions executed inside printf, startup routines and other library functions. They are not measured simulation results.
 
 The exact optimization flag corresponding to each disassembly screenshot requires confirmation from the respective compilation command.
 
@@ -862,7 +882,7 @@ sum of numbers from 1 to 600 is 180300
 
 ### Experimental Screenshot
 
-![RISC-V Spike ISA Simulation](./Screenshot%202026-12-14%20101000.webp)
+![RISC-V Spike ISA Simulation](./Screenshot%202026-12-14%20101000.png)
 
 The RISC-V executable was successfully executed using the Spike ISA simulator.
 
@@ -914,9 +934,9 @@ A doubleword consists of two words or eight bytes.
 
 ### Workshop Theory Screenshot
 
-![Integer Representation in RISC-V](./Screenshot%202026-12-14%20105021.webp)
+![Integer Representation in RISC-V](./Screenshot%202026-12-14%20105021.png)
 
-Source: VLSI System Design RISC-V Workshop lecture material.
+*Source: VLSI System Design RISC-V Workshop lecture material.*
 
 ### Signed and Unsigned Integer Representation Diagram
 
@@ -928,11 +948,9 @@ Unsigned integers represent zero and positive integer values.
 
 For an N-bit unsigned integer:
 
-```text
-Minimum value = 0
+$$Minimum = 0$$
 
-Maximum value = 2^N - 1
-```
+$$Maximum = 2^N - 1$$
 
 For a 64-bit unsigned integer:
 
@@ -959,11 +977,9 @@ The Most Significant Bit (MSB) indicates the sign of a signed integer.
 
 For an N-bit signed integer:
 
-```text
-Minimum value = -2^(N-1)
+$$Minimum = -2^{N-1}$$
 
-Maximum value = 2^(N-1) - 1
-```
+$$Maximum = 2^{N-1}-1$$
 
 For a 64-bit signed integer:
 
