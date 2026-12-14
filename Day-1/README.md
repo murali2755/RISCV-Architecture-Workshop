@@ -1,7 +1,6 @@
 
 # Day 1 – Introduction to RISC-V ISA and GNU Compiler Toolchain
 
-
 ## Overview
 
 Day 1 of the RISC-V Architecture Workshop conducted by VLSI System Design (VSD) focuses on understanding computer architecture, Instruction Set Architecture (ISA), Application Binary Interface (ABI), GNU compiler toolchain, compiler optimization, assembly-level instruction analysis and integer representation.
@@ -52,9 +51,9 @@ Unlike proprietary instruction set architectures, RISC-V provides an open and ex
 | RISC | CISC |
 |---|---|
 | Reduced Instruction Set Computer | Complex Instruction Set Computer |
-| Generally simpler instructions | Supports more complex instructions |
+| Generally simpler instructions | Supports complex instructions |
 | Regular instruction formats | Often variable-length instruction formats |
-| Load-store architecture is common | Memory operands are often supported directly |
+| Load-store architecture | Often supports direct memory operands |
 | Examples: RISC-V, ARM | Example: x86 |
 
 ---
@@ -78,8 +77,6 @@ It defines the instructions and architectural features that a processor provides
 
 The ISA allows software developers to write programs without knowing the internal hardware implementation of the processor.
 
-For example, a RISC-V addition instruction specifies the registers and operation required to perform addition, but it does not specify the internal circuit used to implement the addition.
-
 ---
 
 ## 3. Software-to-Hardware Architecture
@@ -90,7 +87,7 @@ The compiler and other system software convert high-level programs into machine 
 
 ### Software-to-Hardware Architecture Diagram
 
-![Software-to-Hardware Architecture](./architecture.png)
+![Software-to-Hardware Architecture](./architecture.png.png)
 
 ### Application Software
 
@@ -154,7 +151,7 @@ It defines how the instructions specified by the ISA are executed inside the pro
 
 ### ISA and Microarchitecture Relationship
 
-![ISA and Microarchitecture](./isa.png)
+![ISA and Microarchitecture](./isa.png.png)
 
 ### Components of Microarchitecture
 
@@ -192,7 +189,7 @@ It defines the binary-level conventions that allow compiled applications, librar
 
 ### Application Binary Interface Diagram
 
-![Application Binary Interface](./abi.png)
+![Application Binary Interface](./abi.png.png)
 
 ### Functions of ABI
 
@@ -268,7 +265,7 @@ RV64I is the 64-bit base integer instruction set used in this experiment.
 
 ### RISC-V Register Organization
 
-![RISC-V Register Organization](./registers.png)
+![RISC-V Register Organization](./registers.png.png)
 
 ### RISC-V Integer Registers and ABI Names
 
@@ -299,10 +296,6 @@ Registers a0 and a1 are also used to return values from functions.
 | Doubleword load and store | Not supported by base ISA | Supported |
 
 XLEN represents the width of the integer registers in a RISC-V architecture.
-
-Hardware integer multiplication and division instructions require the M extension.
-
-Hardware floating-point operations require appropriate floating-point extensions.
 
 ---
 
@@ -337,8 +330,6 @@ int main()
 ```
 
 ### Step 1: Create the C Program
-
-The Nano text editor is used to create and edit the C source file.
 
 ```bash
 nano sum1ton.c
@@ -382,13 +373,13 @@ S = 300 × 601
 S = 180300
 ```
 
-The theoretical result matches the practical output.
-
 ### Experimental Screenshot
 
 ![Native GCC Compilation and Execution](./Screenshot%202026-12-14%20092604.png)
 
 The C program was successfully compiled and executed using the native GCC compiler in the Ubuntu virtual machine.
+
+The theoretical result matches the practical output.
 
 ---
 
@@ -400,7 +391,7 @@ In this experiment, the C program is compiled on the host computer to generate a
 
 ### RISC-V GNU Compiler Toolchain
 
-![RISC-V GNU Compiler Toolchain](./toolchain.png)
+![RISC-V GNU Compiler Toolchain](./toolchain.png.png)
 
 ### Stages of Compilation
 
@@ -431,7 +422,7 @@ riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -o sum1ton.o sum1ton.c
 
 Although the output file has a `.o` extension, it is a linked ELF executable because the `-c` flag is not specified.
 
-To generate only an object file, the following command can be used:
+To generate only an object file:
 
 ```bash
 riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -c sum1ton.c -o sum1ton_obj.o
@@ -469,7 +460,7 @@ flowchart TD
 
 ## 9. Different Optimization Levels in GCC
 
-Compiler optimization is the process of improving the generated machine code to achieve better execution efficiency or reduced code size while preserving the required program behavior.
+Compiler optimization is the process of improving the generated machine code to achieve better execution efficiency or reduced code size.
 
 GCC provides different optimization levels depending on the application requirements.
 
@@ -821,7 +812,9 @@ Observation 1 has no loop in main, so its 12 instructions execute once during no
 | Calculated dynamic instructions in main | 12 | 1213 |
 | Code size | 48 bytes | 60 bytes |
 
-These dynamic instruction counts are calculated from the displayed assembly and exclude instructions executed inside printf, startup routines and other library functions. They are not measured simulation results.
+These dynamic instruction counts are calculated from the displayed assembly and exclude instructions executed inside printf, startup routines and other library functions.
+
+They are theoretical instruction counts, not measured simulation results.
 
 The exact optimization flag corresponding to each disassembly screenshot requires confirmation from the respective compilation command.
 
@@ -940,7 +933,7 @@ A doubleword consists of two words or eight bytes.
 
 ### Signed and Unsigned Integer Representation Diagram
 
-![Signed and Unsigned Integer Representation](./integer-representation.png)
+![Signed and Unsigned Integer Representation](./integer-representation.png.png)
 
 ### Unsigned Integer Representation
 
