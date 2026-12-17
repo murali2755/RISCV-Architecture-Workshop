@@ -98,7 +98,6 @@ The base RISC-V instruction set uses 32-bit instruction encodings.
 - funct7: Additional instruction identification.
 - imm: Immediate constant or offset.
 
-![RISC-V Instruction Formats](instruction_formats.png)
 
 ---
 
@@ -165,7 +164,7 @@ blt a2, a3, loop
 
 Branches to the loop label if the signed value in a2 is less than a3.
 
-![Assembly Instructions](instructions.png)
+
 
 ---
 
@@ -191,7 +190,6 @@ jal ra, load
 ret
 ```
 
-![Function Calling Convention](function_call.png)
 
 ---
 
@@ -224,7 +222,7 @@ int main()
 
 The C program passes two arguments to the assembly function using registers a0 and a1.
 
-![C Program](c_program.png)
+
 
 ---
 
@@ -284,7 +282,7 @@ riscv64-unknown-elf-gcc -O1 -mabi=lp64 -march=rv64i -o sum.elf sum.c load.S
 | -march=rv64i | Selects the RV64I base ISA |
 | -o | Specifies the output filename |
 
-![RISC-V Compilation](compilation.png)
+
 
 ---
 
@@ -304,7 +302,6 @@ Search for the load function:
 
 The disassembly displays instruction addresses, machine-code encodings and assembly instructions.
 
-![Objdump Disassembly](objdump.png)
 
 ---
 
@@ -336,7 +333,7 @@ Sum = 45
 
 The expected simulation result matches the theoretical calculation.
 
-![Spike Simulation Output](spike_output.png)
+
 
 ---
 
@@ -362,7 +359,7 @@ spike -d pk sum.elf
 
 Replace ADDRESS with the actual address obtained from objdump.
 
-![Spike Debugging](debug.png)
+
 
 ---
 
