@@ -193,7 +193,7 @@ Therefore, the expected output is 5.
 
 ### Makerchip Simulation and Pipeline Diagram
 
-![Lab 1 - Pythagorean Pipeline](lab1.webp)
+(lab1)
 
 ### Observation
 
