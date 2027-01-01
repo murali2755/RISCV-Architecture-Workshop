@@ -2,9 +2,11 @@
 
 ## RISC-V Architecture Workshop
 
-Day 3 focuses on understanding digital logic design using Transaction-Level Verilog (TL-Verilog) and implementing hardware circuits using the Makerchip IDE.
+Day 3 focuses on the fundamentals of digital logic design using Transaction-Level Verilog (TL-Verilog) and the Makerchip IDE.
 
-The session progresses from fundamental combinational and sequential circuits to pipelining, timing abstraction, validity, clock gating, behavioral hierarchy and memory design. These concepts form the foundation for implementing a RISC-V processor microarchitecture.
+The workshop covers combinational logic, sequential logic, pipelining, timing-abstract modeling, validity, clock gating, behavioral hierarchy and memory design. These concepts provide the foundation for developing a RISC-V processor using TL-Verilog.
+
+---
 
 ## Table of Contents
 
@@ -15,8 +17,7 @@ The session progresses from fundamental combinational and sequential circuits to
 - Pipelining
 - Timing-Abstract Modeling
 - Retiming
-- Validity
-- Clock Gating
+- Validity and Clock Gating
 - State and Memory
 - Behavioral Hierarchy and Arrays
 - Lab Implementations
@@ -27,32 +28,33 @@ The session progresses from fundamental combinational and sequential circuits to
 
 # 1. Introduction to TL-Verilog
 
-Transaction-Level Verilog (TL-Verilog or TLV) is a hardware description methodology that extends SystemVerilog with constructs for describing pipeline timing, transaction flow, validity and behavioral hierarchy.
+Transaction-Level Verilog (TL-Verilog or TLV) is a hardware description methodology that extends SystemVerilog with constructs for describing transaction flow, pipeline timing and validity.
 
-In conventional Verilog, the designer manually specifies registers, clocked blocks and intermediate signals between pipeline stages.
+In conventional Verilog, the designer manually specifies registers, clocked blocks and intermediate signals. TL-Verilog simplifies this process by allowing the designer to specify pipeline stages and signal relationships.
 
-TL-Verilog allows the designer to specify pipeline stages and signal relationships, enabling the compiler to generate the required staging logic.
+The TL-Verilog compiler generates the required staging logic.
 
 ## Advantages of TL-Verilog
 
-- Reduces manual pipeline register declarations.
-- Simplifies complex hardware descriptions.
+- Reduces manual register declarations.
+- Simplifies pipeline implementation.
 - Supports timing-abstract modeling.
-- Makes pipeline modifications easier.
-- Improves code readability and maintainability.
-- Supports automatic signal alignment.
-- Provides validity information for clock-gating opportunities.
-- Simplifies processor and accelerator datapath development.
+- Makes retiming easier.
+- Improves readability and maintainability.
+- Provides automatic signal alignment.
+- Supports validity-based design.
+- Provides opportunities for automatic clock gating.
+- Simplifies complex processor and accelerator designs.
 
 ## Verilog vs TL-Verilog
 
 | Verilog | TL-Verilog |
 |---|---|
-| Explicit register declarations | Automatic pipeline staging |
-| Manual timing management | Timing abstraction |
-| Pipeline modifications require more manual changes | Pipeline stages are easier to reorganize |
-| Conventional module hierarchy | Behavioral hierarchy support |
-| Clock and control logic explicitly implemented | Validity-aware design constructs |
+| Manual register declarations | Automatic pipeline staging |
+| Explicit timing implementation | Timing-abstract modeling |
+| More manual pipeline modifications | Easier pipeline modifications |
+| Conventional module hierarchy | Behavioral hierarchy |
+| Explicit clock control | Validity-aware design constructs |
 
 ## Important TL-Verilog Identifiers
 
@@ -67,40 +69,41 @@ TL-Verilog allows the designer to specify pipeline stages and signal relationshi
 | `>>1` | Previous transaction reference |
 | `>>2` | Two-transaction-earlier reference |
 | `#` | Hierarchy index |
-| `$RETAIN` | Retains a previous value where supported |
+| `$RETAIN` | Retains the previous value where supported |
 
-Example:
+### Example
 
 ```text
 |calc
    @1
       $sum[31:0] = $a + $b;
+
    @2
       $result[31:0] = $sum * 2;
 ```
 
-The addition is performed in pipeline stage @1, while multiplication is performed in stage @2. TL-Verilog automatically generates the required staging between them.
+The addition is performed in pipeline stage @1, while multiplication is performed in stage @2. The compiler automatically generates the required staging.
 
 ---
 
 # 2. Introduction to Makerchip IDE
 
-Makerchip is an online hardware design and simulation platform that supports Verilog and TL-Verilog.
+Makerchip is an online hardware development and simulation platform that supports Verilog and TL-Verilog.
 
-Makerchip provides an integrated environment for writing hardware descriptions, compiling designs, visualizing circuit structures and analyzing waveforms.
+It provides an integrated environment for developing digital circuits, compiling designs, visualizing hardware structures and analyzing simulation waveforms.
 
 Makerchip IDE: https://makerchip.com/ide/
 
 ## Different Sections of Makerchip
 
-| Section | Purpose |
+| Section | Description |
 |---|---|
-| EDITOR | Writing and modifying TL-Verilog code |
-| NAV-TLV | Navigating TL-Verilog signals and scopes |
-| LOG | Viewing compilation and simulation messages |
-| DIAGRAM | Visualizing hardware structure |
-| WAVEFORM | Analyzing signal behavior |
-| VIZ | Visual representation of supported designs |
+| EDITOR | Used to write and modify hardware code |
+| NAV-TLV | Used to navigate TL-Verilog signals and scopes |
+| LOG | Displays compilation and simulation messages |
+| DIAGRAM | Displays the generated hardware structure |
+| WAVEFORM | Displays signal values across clock cycles |
+| VIZ | Provides visualization of supported designs |
 
 ## Basic TL-Verilog Template
 
@@ -114,7 +117,7 @@ Makerchip IDE: https://makerchip.com/ide/
 \TLV
    $reset = *reset;
 
-   // Design logic
+   // Design code
 
    *passed = *cyc_cnt > 40;
    *failed = 1'b0;
@@ -123,9 +126,7 @@ Makerchip IDE: https://makerchip.com/ide/
    endmodule
 ```
 
-The Makerchip template provides the surrounding module and simulation support.
-
-The cycle-count condition is used to terminate the simulation. It does not by itself prove the functional correctness of the circuit.
+The Makerchip module provides the necessary simulation environment. The passed and failed signals control simulation termination. A cycle-count-based passed condition alone does not verify functional correctness.
 
 ---
 
@@ -133,21 +134,21 @@ The cycle-count condition is used to terminate the simulation. It does not by it
 
 ### Objective
 
-To understand the Makerchip IDE and explore pipeline stages, signal connections and simulation waveforms using a Pythagorean theorem example.
+To understand the Makerchip IDE, pipeline architecture, signal navigation and waveform analysis using a Pythagorean theorem example.
 
 ### Theory
 
-According to the Pythagorean theorem:
+The Pythagorean theorem states that:
 
 $$
 c=\sqrt{a^2+b^2}
 $$
 
-The calculation can be divided into three separate pipeline stages.
+The calculation can be divided into three pipeline stages.
 
-| Pipeline Stage | Operation |
+| Stage | Operation |
 |---|---|
-| @1 | Calculate squares of the two inputs |
+| @1 | Calculate the squares of both inputs |
 | @2 | Add the squared values |
 | @3 | Calculate the square root |
 
@@ -155,15 +156,13 @@ The calculation can be divided into three separate pipeline stages.
 
 ```mermaid
 flowchart LR
-    A["Input a and b"] --> B["@1: Squaring"]
+    A["Inputs a and b"] --> B["@1: Squaring"]
     B --> C["@2: Addition"]
-    C --> D["@3: Square root"]
+    C --> D["@3: Square Root"]
     D --> E["Output c"]
 ```
 
 ### TL-Verilog Code
-
-Relevant datapath section of the Makerchip tutorial:
 
 ```text
 |calc
@@ -179,7 +178,7 @@ Relevant datapath section of the Makerchip tutorial:
          $cc[4:0] = sqrt($cc_sq);
 ```
 
-The tutorial provides the supporting square-root function, input generation and validity logic.
+The supporting square-root function and stimulus logic are provided by the Makerchip tutorial.
 
 ### Example Calculation
 
@@ -191,15 +190,17 @@ Consider a = 3 and b = 4.
 
 Therefore, the expected output is 5.
 
-### Makerchip Simulation and Pipeline Diagram
+### Makerchip Pipeline Diagram and Waveform
 
-(lab1)
+![Pythagorean Pipeline](lab1.webp)
 
 ### Observation
 
-The Makerchip diagram displays the different pipeline stages and signal connections. Selecting a signal such as `$bb_sq` highlights the corresponding signal in the code, diagram and waveform.
+The diagram represents the different pipeline stages and connections between the signals.
 
-The captured screenshot also shows a compiler diagnostic, so it documents the IDE exploration and previously generated views rather than confirming a successful compilation of the latest edit.
+Selecting a signal highlights its corresponding representation in the code, diagram and waveform.
+
+The screenshot documents Makerchip exploration and previously generated views; the captured log also indicates a compiler diagnostic.
 
 ---
 
@@ -207,7 +208,7 @@ The captured screenshot also shows a compiler diagnostic, so it documents the ID
 
 A combinational circuit is a digital circuit whose output depends only on its present input values.
 
-It does not store previous input or output values.
+It does not store previous inputs or outputs.
 
 ## Examples
 
@@ -233,7 +234,7 @@ It does not store previous input or output values.
 | XOR | Output is high when inputs are different |
 | XNOR | Output is high when inputs are equal |
 
-## Logic Gates Truth Table
+## Truth Table of Logic Gates
 
 | A | B | AND | OR | NAND | NOR | XOR | XNOR |
 |---|---|---|---|---|---|---|---|
@@ -244,7 +245,7 @@ It does not store previous input or output values.
 
 ## NOT Gate Truth Table
 
-| A | Output |
+| Input | Output |
 |---|---|
 | 0 | 1 |
 | 1 | 0 |
@@ -266,7 +267,7 @@ Logical operators evaluate Boolean conditions, whereas bitwise operators perform
 
 ### Objective
 
-To implement and analyze seven basic logic gates using TL-Verilog in Makerchip.
+To implement seven basic logic gates using TL-Verilog and analyze their simulation waveforms.
 
 ### TL-Verilog Code
 
@@ -297,11 +298,13 @@ $reset = *reset;
 
 ### Simulation Waveforms
 
-![Lab 2 - Basic Logic Gates](lab2.webp)
+![Basic Logic Gates](lab2.webp)
 
 ### Observation
 
-The different behavioral scopes represent individual logic gates. The input and output waveforms can be compared with their respective truth tables.
+The different logic gates are implemented using separate behavioral hierarchy scopes.
+
+The input and output waveforms can be compared with their respective truth tables.
 
 ---
 
@@ -309,7 +312,7 @@ The different behavioral scopes represent individual logic gates. The input and 
 
 ## Half Adder
 
-A half adder adds two single-bit binary inputs and generates a sum and carry.
+A half adder adds two single-bit binary numbers and generates sum and carry outputs.
 
 $$
 Sum=A\oplus B
@@ -321,7 +324,7 @@ $$
 
 ## Full Adder
 
-A full adder adds three single-bit inputs: A, B and carry input.
+A full adder adds two binary inputs and a carry input.
 
 $$
 Sum=A\oplus B\oplus C_{in}
@@ -346,7 +349,9 @@ $$
 
 ## Ripple Carry Adder
 
-A ripple carry adder consists of multiple full adders connected in series. The carry output of each full adder is connected to the carry input of the next stage.
+A ripple carry adder consists of multiple full adders connected in series.
+
+The carry output of one full adder is connected to the carry input of the next full adder.
 
 ```mermaid
 flowchart LR
@@ -357,7 +362,17 @@ flowchart LR
     FA3 --> Cout
 ```
 
-The main disadvantage is carry propagation delay, which increases with the number of bits.
+The major disadvantage is carry propagation delay, which increases with the number of bits.
+
+## Vector Representation
+
+| Vector | Number of Bits |
+|---|---|
+| `[3:0]` | 4 bits |
+| `[4:0]` | 5 bits |
+| `[7:0]` | 8 bits |
+| `[15:0]` | 16 bits |
+| `[31:0]` | 32 bits |
 
 ---
 
@@ -374,16 +389,24 @@ To perform addition of two 4-bit vectors and generate a 5-bit output.
    $out[4:0] = $in1[3:0] + $in2[3:0];
 ```
 
-### Explanation
+### Working
 
-- `$in1[3:0]` represents the first 4-bit operand.
-- `$in2[3:0]` represents the second 4-bit operand.
-- `$out[4:0]` represents the 5-bit addition result.
-- An additional output bit is required to preserve the carry.
+- `$in1[3:0]` represents the first 4-bit input.
+- `$in2[3:0]` represents the second 4-bit input.
+- `$out[4:0]` represents the 5-bit output.
+- The additional bit is required to store the carry.
+
+The maximum sum of two unsigned 4-bit numbers is:
+
+$$
+15+15=30
+$$
+
+Therefore, five bits are required to represent the complete result.
 
 ### Simulation Waveform
 
-![Lab 3 - Vector Addition](lab3.webp)
+![Vector Addition](lab3.webp)
 
 ### Verification
 
@@ -395,13 +418,13 @@ Input 2 = 6 (Hexadecimal)
 Output  = 14 (Hexadecimal)
 ```
 
-Converting into decimal:
+Decimal representation:
 
 ```text
 14 + 6 = 20
 ```
 
-Converting into binary:
+Binary representation:
 
 ```text
   1110
@@ -410,15 +433,15 @@ Converting into binary:
  10100
 ```
 
-Hence, the simulated result matches the theoretical calculation.
+Hence, the theoretical result matches the simulated result.
 
 ---
 
 # 5. Multiplexer
 
-A multiplexer is a combinational circuit that selects one of multiple input signals and transfers the selected input to the output.
+A multiplexer is a combinational circuit that selects one of multiple input signals and transfers the selected signal to the output.
 
-A 2:1 multiplexer consists of two data inputs, one select line and one output.
+A 2:1 multiplexer consists of two data inputs, one selection input and one output.
 
 ## Truth Table
 
@@ -437,7 +460,7 @@ flowchart LR
     M --> Y["Output"]
 ```
 
-Multiplexers are widely used in ALUs, processors, data selectors and register interfaces.
+Multiplexers are widely used in ALUs, processor datapaths, register interfaces and control circuits.
 
 ---
 
@@ -445,7 +468,7 @@ Multiplexers are widely used in ALUs, processors, data selectors and register in
 
 ### Objective
 
-To design an 8-bit 2:1 multiplexer using a conditional operator in TL-Verilog.
+To implement an 8-bit 2:1 multiplexer using TL-Verilog.
 
 ### TL-Verilog Code
 
@@ -461,7 +484,7 @@ To design an 8-bit 2:1 multiplexer using a conditional operator in TL-Verilog.
 
 ### Simulation Waveform
 
-![Lab 4 - Vector Multiplexer](lab4.webp)
+![Vector Multiplexer](lab4.webp)
 
 ### Verification
 
@@ -480,17 +503,17 @@ Since the select signal is 1, input 1 is transferred to the output.
 
 # 6. Combinational Calculator
 
-A combinational calculator performs arithmetic operations based on the present operands and operation-select input.
+A combinational calculator performs arithmetic operations depending on the present input operands and the operation-select signal.
 
-It consists of arithmetic circuits and a multiplexer that selects the required result.
+It consists of arithmetic circuits and a multiplexer used to select the required result.
 
 ---
 
-## Lab 5 – Designing a Combinational Calculator
+## Lab 5 – Combinational Calculator
 
 ### Objective
 
-To implement a 32-bit calculator capable of performing addition, subtraction, multiplication and division.
+To implement a calculator supporting addition, subtraction, multiplication and division.
 
 ### Operation Selection Table
 
@@ -505,7 +528,7 @@ To implement a 32-bit calculator capable of performing addition, subtraction, mu
 
 ```mermaid
 flowchart LR
-    I["Input operands"] --> A["Addition"]
+    I["Input Operands"] --> A["Addition"]
     I --> B["Subtraction"]
     I --> C["Multiplication"]
     I --> D["Division"]
@@ -513,7 +536,7 @@ flowchart LR
     B --> M
     C --> M
     D --> M
-    S["Operation select"] --> M
+    S["Operation Select"] --> M
     M --> O["32-bit Output"]
 ```
 
@@ -539,11 +562,11 @@ $reset = *reset;
 
 ### Simulation Waveform
 
-![Lab 5 - Combinational Calculator](lab5.webp)
+![Combinational Calculator](lab5.webp)
 
 ### Observation
 
-Random 4-bit operands are assigned to 32-bit signals. The arithmetic operations are performed, and the corresponding output is selected using the 2-bit selection signal.
+Random 4-bit inputs are assigned to 32-bit operands. The arithmetic operations are performed and the corresponding result is selected using a 2-bit selection signal.
 
 Division by zero is handled by assigning zero to the division result.
 
@@ -551,7 +574,7 @@ Division by zero is handled by assigning zero to the division result.
 
 # 7. Sequential Logic
 
-A sequential circuit is a digital circuit whose output depends on present inputs and previously stored state.
+A sequential circuit is a digital circuit whose output depends on the current inputs and the previously stored state.
 
 Sequential circuits use memory elements such as flip-flops and registers.
 
@@ -563,27 +586,27 @@ Sequential circuits use memory elements such as flip-flops and registers.
 - Finite state machines
 - Sequential calculators
 
-## Combinational vs Sequential Logic
+## Combinational Logic vs Sequential Logic
 
 | Combinational Logic | Sequential Logic |
 |---|---|
 | Depends on present inputs | Depends on present inputs and previous state |
 | Does not store information | Stores information |
 | No clock required for logic function | Usually requires a clock |
-| No sequential storage required | Uses flip-flops or other storage |
+| No sequential storage required | Uses memory elements |
 | Example: Adder | Example: Counter |
 
 ## Flip-Flops
 
 A flip-flop is a sequential storage element capable of storing one bit of information.
 
-A D flip-flop captures its input on the active clock edge and retains the value until the next update.
+A D flip-flop captures the data input at the active clock edge and retains its value until the next update.
 
-## Importance of Reset
+## Reset
 
-Reset initializes sequential circuits to a known state.
+Reset is used to initialize sequential circuits to a known state.
 
-Without proper initialization, the previous state of a circuit may be unknown or unsuitable for starting a computation.
+Without proper initialization, previously stored values may be unknown or unsuitable for starting the computation.
 
 ## Previous-Cycle References in TL-Verilog
 
@@ -591,19 +614,19 @@ Without proper initialization, the previous state of a circuit may be unknown or
 >>1$signal
 ```
 
-When referenced at the same pipeline stage, this provides the value associated with the previous clock cycle.
+References the previous transaction value. When both signals are at the same pipeline stage, this corresponds to the previous clock cycle.
 
 ```text
 >>2$signal
 ```
 
-This references a value two transactions earlier. The physical staging also depends on where the producing and consuming signals are located.
+References a value two transactions earlier.
 
-These constructs help implement counters, feedback circuits and sequential datapaths.
+The physical number of staging registers also depends on the producing and consuming pipeline stages.
 
-## Fibonacci Series Example
+## Fibonacci Series
 
-The Fibonacci sequence is generated by adding the previous two numbers.
+The Fibonacci series is generated by adding the previous two numbers.
 
 ```text
 $num[31:0] = $reset ? 32'd1 :
@@ -622,7 +645,7 @@ After initializing the required history, the generated sequence is:
 
 ### Objective
 
-To implement a 5-bit sequential counter using TL-Verilog.
+To implement a 5-bit sequential counter using feedback in TL-Verilog.
 
 ### TL-Verilog Code
 
@@ -637,7 +660,7 @@ $counter[4:0] = $reset ? 0 :
 
 - When reset is high, the counter is initialized to zero.
 - When reset is low, the previous counter value is incremented by one.
-- A 5-bit counter can represent 32 different values.
+- The 5-bit counter can represent values from 0 to 31.
 - After reaching 31, the counter returns to zero.
 
 ### Expected Output
@@ -654,11 +677,13 @@ $counter[4:0] = $reset ? 0 :
 
 ### Simulation Waveform
 
-![Lab 6 - Free Running Counter](lab6.webp)
+![Free Running Counter](lab6.webp)
 
 ### Observation
 
-The waveform shows that the counter is initialized to zero during reset and increments in subsequent clock cycles. Since it is a 5-bit counter, it repeats after 32 counts.
+The waveform shows the counter initialized to zero during reset and incrementing after reset is released.
+
+Since the counter consists of five bits, it repeats after 32 counts.
 
 ---
 
@@ -666,16 +691,16 @@ The waveform shows that the counter is initialized to zero during reset and incr
 
 ### Objective
 
-To modify the combinational calculator into a sequential calculator by using its previous output as the next input operand.
+To design a sequential calculator by using the previous calculator output as the next input operand.
 
 ### Architecture
 
 ```mermaid
 flowchart LR
-    B["New operand"] --> C["Calculator"]
-    C --> D["Output"]
-    D --> E["One-cycle feedback"]
-    E --> C
+    A["New Operand"] --> B["Calculator"]
+    B --> C["Output"]
+    C --> D["Previous-Cycle Feedback"]
+    D --> B
 ```
 
 ### TL-Verilog Code
@@ -700,57 +725,59 @@ $out[31:0] = $reset ? 32'b0 :
 
 ### Working
 
-The most important instruction is:
+The main difference between a combinational calculator and a sequential calculator is the feedback statement:
 
 ```text
 $val1[31:0] = >>1$out;
 ```
 
-This uses the previous calculator output as the current first operand, introducing sequential behavior.
+The previous result is used as the first operand for the current calculation.
 
 ### Simulation Waveform
 
-![Lab 7 - Sequential Calculator](lab7.webp)
+![Sequential Calculator](lab7.webp)
 
 ### Observation
 
-The previous output is fed back into the calculator. Unlike the combinational calculator, the current result depends on an earlier calculation.
+The waveform represents the feedback operand, second operand, operation selection and arithmetic results.
 
-Division by zero requires an additional guard in this implementation.
+The calculator exhibits sequential behavior because its current output depends on an earlier output.
+
+Division by zero requires an additional guard in this recorded implementation.
 
 ---
 
 # 8. Pipelining
 
-Pipelining is a hardware design technique in which a complex operation is divided into multiple stages separated by registers.
+Pipelining is a hardware design technique in which a complex operation is divided into smaller stages separated by registers.
 
-Each pipeline stage performs a portion of the overall computation.
+Each stage performs a specific portion of the overall computation.
 
 ## Pipeline Architecture
 
 ```mermaid
 flowchart LR
-    A["Input"] --> B["Stage 1"]
-    B --> R1["Register"]
-    R1 --> C["Stage 2"]
-    C --> R2["Register"]
-    R2 --> D["Stage 3"]
-    D --> E["Output"]
+    I["Input"] --> A["Stage 1"]
+    A --> R1["Register"]
+    R1 --> B["Stage 2"]
+    B --> R2["Register"]
+    R2 --> C["Stage 3"]
+    C --> O["Output"]
 ```
 
 ## Advantages of Pipelining
 
 - Reduces the amount of combinational logic between registers.
-- Can reduce the critical path delay.
+- Can reduce critical path delay.
 - Can improve operating frequency.
 - Improves throughput for independent transactions.
-- Allows multiple transactions to be processed simultaneously.
+- Allows concurrent processing of multiple transactions.
 
 ## Latency and Throughput
 
-Latency is the time required for a transaction to complete.
+Latency is the time required for a transaction to pass through the complete pipeline.
 
-Throughput is the number of completed transactions per unit time.
+Throughput represents the number of transactions completed per unit time.
 
 | Clock Cycle | Stage 1 | Stage 2 | Stage 3 |
 |---|---|---|---|
@@ -760,25 +787,27 @@ Throughput is the number of completed transactions per unit time.
 | 4 | D | C | B |
 | 5 | E | D | C |
 
-After filling an independent pipeline, multiple transactions can be processed concurrently.
+Pipelining allows different stages to process different transactions simultaneously.
 
 ## Critical Path
 
-The critical path is the longest relevant timing path that limits the operating frequency.
+The critical path is the longest relevant timing path that limits the operating frequency of a digital circuit.
 
-A simplified setup timing constraint is:
+A simplified setup timing equation is:
 
 $$
 T_{clk}\geq T_{cq}+T_{logic}+T_{setup}
 $$
 
-By dividing long combinational operations into balanced stages, pipelining can improve the maximum achievable clock frequency.
+Dividing long combinational paths into balanced pipeline stages can improve the maximum operating frequency.
 
 ## Timing-Abstract Modeling
 
-Timing-abstract modeling separates functional descriptions from detailed pipeline-register implementation.
+Timing-abstract modeling separates the functional description of a circuit from detailed pipeline register implementation.
 
-In TL-Verilog, pipeline stages can be specified using stage markers:
+In conventional Verilog, registers are explicitly described.
+
+In TL-Verilog, the designer specifies pipeline stages using stage markers.
 
 ```text
 |calc
@@ -789,34 +818,36 @@ In TL-Verilog, pipeline stages can be specified using stage markers:
       $result2 = $result1 * $c;
 ```
 
-The required staging registers are automatically generated by the compiler.
+The compiler generates the required staging between the operations.
 
 ## Retiming
 
 Retiming is the redistribution of registers or logic across pipeline stages to improve timing while preserving the intended functional behavior.
 
-In TL-Verilog, changing stage markers simplifies retiming compared with manually modifying conventional register-transfer descriptions.
+TL-Verilog simplifies retiming because the designer can modify pipeline stage markers instead of manually modifying numerous intermediate registers.
 
-All dependent data and control signals must remain correctly aligned when retiming a design.
+Related data and control signals must remain correctly aligned during retiming.
 
-## Pipeline Challenges
+## Pipelining Challenges
 
 - Data dependencies
+- Feedback path delays
 - Control signal alignment
 - Invalid transactions
-- Feedback path delays
 - Error propagation
 - Unequal stage delays
 
-Processor pipelines can also encounter structural, data and control hazards. Such hazards require techniques including stalling, forwarding and flushing.
+Processor pipelines may also encounter structural, data and control hazards.
+
+Common solutions include forwarding, stalling and flushing.
 
 ---
 
-## Lab 8 – Error Detection using Pipelining
+## Lab 8 – Error Detection Pipeline
 
 ### Objective
 
-To understand how errors generated at different pipeline stages can be propagated and combined.
+To understand how error signals generated at different stages can be propagated through a pipeline.
 
 ### TL-Verilog Code
 
@@ -834,40 +865,42 @@ To understand how errors generated at different pipeline stages can be propagate
 
 ### Pipeline Operations
 
-| Stage | Error Detection |
+| Stage | Operation |
 |---|---|
-| @1 | Bad input or illegal operation |
-| @3 | Overflow or previous error |
-| @6 | Division by zero or previous error |
+| @1 | Detect bad input or illegal operation |
+| @3 | Detect overflow or previous error |
+| @6 | Detect division by zero or previous error |
 
-### Architecture
+### Error Propagation Architecture
 
 ```mermaid
 flowchart LR
-    A["Bad input or illegal operation"] --> B["@1: err1"]
+    A["Bad Input / Illegal Operation"] --> B["@1: err1"]
     B --> C["@3: err2"]
     D["Overflow"] --> C
     C --> E["@6: err3"]
-    F["Division by zero"] --> E
+    F["Division by Zero"] --> E
 ```
 
 ### Makerchip Pipeline Diagram
 
-![Lab 8 - Error Detection Pipeline](lab8.webp)
+![Error Detection Pipeline](lab8.webp)
 
 ### Observation
 
-Error signals generated in earlier stages are automatically aligned and propagated to later stages.
+Error information generated at earlier pipeline stages is propagated to subsequent stages.
 
-The final error signal combines the different error conditions associated with the transaction.
+The final error signal combines the error conditions associated with the same transaction.
+
+The TL-Verilog compiler automatically generates the required signal staging.
 
 ---
 
-## Lab 9 – Sequential Calculator and Counter in a Pipeline
+## Lab 9 – Counter and Sequential Calculator in a Pipeline
 
 ### Objective
 
-To implement a sequential calculator and a free-running counter inside a TL-Verilog pipeline.
+To implement a sequential calculator and a free-running counter using an explicit TL-Verilog pipeline.
 
 ### TL-Verilog Code
 
@@ -893,15 +926,17 @@ To implement a sequential calculator and a free-running counter inside a TL-Veri
       $cnt[4:0] = $reset ? 0 : (>>1$cnt + 1);
 ```
 
-### Simulation Waveform and Pipeline Diagram
+### Pipeline Diagram and Simulation Waveform
 
-![Lab 9 - Pipelined Sequential Calculator and Counter](lab9.webp)
+![Pipelined Calculator and Counter](lab9.webp)
 
 ### Observation
 
-The sequential calculator and counter are organized inside the `|calc` pipeline at stage @1.
+The calculator and counter are organized inside the `|calc` pipeline at stage @1.
 
-The feedback path allows the calculator to use previous results, while the counter increments once per clock cycle after reset.
+The calculator uses feedback to obtain the previous output, while the counter increments after reset.
+
+The generated diagram shows the arithmetic units, selection logic and feedback connections.
 
 ---
 
@@ -915,8 +950,8 @@ To divide the sequential calculator into two pipeline stages and perform depende
 
 | Stage | Operation |
 |---|---|
-| @1 | Generate operands, validity and arithmetic results |
-| @2 | Select the required arithmetic result |
+| @1 | Validity generation and arithmetic calculations |
+| @2 | Output selection |
 
 ### TL-Verilog Code
 
@@ -944,33 +979,41 @@ To divide the sequential calculator into two pipeline stages and perform depende
 
 ### Working
 
-The previous one-transaction feedback reference is replaced with:
+The feedback reference is changed from:
 
 ```text
-$val1[31:0] = >>2$out;
+>>1$out
 ```
 
-For a one-bit valid signal, adding one to its previous value alternates between 0 and 1.
+to:
 
-When the transaction is invalid or reset is active, the output is forced to zero.
+```text
+>>2$out
+```
 
-### Simulation Waveform and Pipeline Diagram
+The two-transaction feedback reference allows the calculator to use a result from the preceding dependent operation.
 
-![Lab 10 - Two Cycle Calculator](lab10.webp)
+When the valid signal is one bit wide, incrementing it alternates between 0 and 1.
+
+When reset is active or a transaction is invalid, the output is assigned zero.
+
+### Pipeline Diagram and Simulation Waveform
+
+![Two Cycle Calculator](lab10.webp)
 
 ### Observation
 
-The diagram shows arithmetic operations at stage @1 and output selection at stage @2.
+The pipeline diagram shows the arithmetic operations at stage @1 and output selection at stage @2.
 
-The waveform contains alternating zero-output intervals associated with the validity condition. Proper verification requires checking the aligned validity, opcode and arithmetic results.
+The simulation waveform contains zero-valued output intervals associated with reset and invalid transactions.
 
 ---
 
 # 9. Validity in TL-Verilog
 
-Validity specifies whether a transaction contains meaningful data.
+Validity indicates whether a transaction contains meaningful data.
 
-A valid signal enables a designer to distinguish useful computations from invalid or idle transactions.
+It allows designers to distinguish useful transactions from idle or invalid transactions.
 
 ## Validity Scope
 
@@ -978,16 +1021,16 @@ A valid signal enables a designer to distinguish useful computations from invali
 ?$valid
 ```
 
-Assignments within this scope are associated with the validity condition.
+The validity scope associates the operations within it with the validity condition.
 
 ## Advantages of Validity
 
 - Simplifies pipeline control.
+- Improves hardware debugging.
 - Identifies meaningful transactions.
-- Improves debugging.
-- Avoids treating invalid results as meaningful.
+- Avoids interpreting invalid results as useful data.
 - Provides opportunities for reducing unnecessary switching.
-- Supports clock-gating or clock-enable implementation.
+- Supports clock gating or clock enables.
 
 ## Validity with Reset
 
@@ -995,7 +1038,7 @@ Assignments within this scope are associated with the validity condition.
 $valid_or_reset = $valid || $reset;
 ```
 
-This condition permits activity for valid transactions as well as reset transactions.
+The validity-or-reset condition allows both valid computation transactions and reset transactions.
 
 | Valid | Reset | Valid or Reset |
 |---|---|---|
@@ -1008,7 +1051,9 @@ This condition permits activity for valid transactions as well as reset transact
 
 # 10. Clock Gating
 
-Clock gating is a low-power design technique used to reduce unnecessary clock transitions in sequential circuits when their state does not need to change.
+Clock gating is a low-power design technique used to reduce unnecessary switching in sequential circuits.
+
+It can prevent unnecessary clock transitions when the corresponding hardware does not need to update.
 
 ## Dynamic Power Dissipation
 
@@ -1029,14 +1074,14 @@ Reducing unnecessary switching activity can reduce dynamic power consumption.
 
 ```mermaid
 flowchart LR
-    C["Clock"] --> G["Glitch-safe Clock Gating"]
-    E["Enable or Valid"] --> G
-    G --> R["Pipeline Registers"]
+    A["Clock"] --> G["Glitch-safe Clock Gating"]
+    B["Enable / Valid"] --> G
+    G --> C["Pipeline Registers"]
 ```
 
-In TL-Verilog, validity information can assist the compiler or implementation flow in creating clock-enable or clock-gating logic.
+TL-Verilog validity information can assist the compiler or implementation flow in generating clock-enable or clock-gating structures.
 
-In practical ASIC designs, safe clock-gating structures and timing verification are required.
+Practical ASIC designs require safe clock-gating cells and timing verification.
 
 ---
 
@@ -1044,7 +1089,7 @@ In practical ASIC designs, safe clock-gating structures and timing verification 
 
 ### Objective
 
-To introduce a validity scope into the two-cycle calculator and explore validity-based hardware activity.
+To introduce validity-based arithmetic calculations into the two-cycle calculator.
 
 ### TL-Verilog Code
 
@@ -1078,36 +1123,36 @@ To introduce a validity scope into the two-cycle calculator and explore validity
 | Stage | Function |
 |---|---|
 | @0 | Reset and validity generation |
-| @1 | Validity-scoped arithmetic operations |
+| @1 | Validity-aware arithmetic operations |
 | @2 | Output selection |
 
-### Simulation Waveform and Pipeline Diagram
+### Pipeline Diagram and Simulation Waveform
 
-![Lab 11 - Calculator with Validity](lab11.webp)
+![Calculator with Validity and Clock Gating Concept](lab11.webp)
 
 ### Observation
 
-The signal `$valid_or_reset` provides validity information to the arithmetic stage.
+The validity-or-reset signal controls the scope associated with arithmetic operations.
 
-In the captured implementation, stage @2 is outside the validity scope. The output stage therefore requires appropriate validity qualification to ensure that invalid arithmetic results are not interpreted as meaningful outputs.
+Stage @2 in the captured implementation is outside the validity scope. Proper validity qualification at the output stage is necessary to ensure that invalid arithmetic values are not interpreted as meaningful outputs.
 
-This experiment demonstrates the concept of validity-aware design. Physical power savings were not measured.
+This experiment demonstrates validity-aware design and potential clock-gating opportunities. Physical power savings were not measured.
 
 ---
 
 # 11. State and Memory
 
-State refers to information stored by a sequential circuit that affects its future behavior.
+State represents information stored within a sequential circuit that influences its future behavior.
 
-A memory register allows a digital circuit to retain a value and retrieve it when required.
+Memory registers allow a circuit to retain previously calculated values and retrieve them when required.
 
-Memory functionality is important in:
+## Applications of State and Memory
 
-- Processors
-- Register files
+- Processor register files
 - Digital calculators
-- Hardware accelerators
 - Finite state machines
+- Hardware accelerators
+- Digital signal processing systems
 
 ---
 
@@ -1115,11 +1160,11 @@ Memory functionality is important in:
 
 ### Objective
 
-To extend the validity-based calculator by adding a 32-bit memory register.
+To extend the calculator by introducing a 32-bit memory register for storing and recalling values.
 
 The operation selector is extended from two bits to three bits.
 
-### Intended Operation Table
+### Intended Operation Selection
 
 | Opcode | Operation |
 |---|---|
@@ -1127,14 +1172,27 @@ The operation selector is extended from two bits to three bits.
 | 001 | Subtraction |
 | 010 | Multiplication |
 | 011 | Division |
-| 100 | Memory recall |
-| 101 | Memory store |
+| 100 | Memory Recall |
+| 101 | Memory Store |
 | 110 | Preserve previous value |
 | 111 | Preserve previous value |
 
+### Calculator Architecture
+
+```mermaid
+flowchart LR
+    A["Previous Result"] --> B["Arithmetic Unit"]
+    C["New Operand"] --> B
+    B --> D["Output MUX"]
+    A --> E["Memory Register"]
+    E --> D
+    D --> F["Output"]
+    F --> A
+```
+
 ### TL-Verilog Code
 
-Recorded implementation:
+Recorded lab implementation:
 
 ```text
 |calc
@@ -1167,30 +1225,19 @@ Recorded implementation:
                                          $val1;
 ```
 
-### Calculator Architecture
+### Pipeline Diagram and Simulation Waveform
 
-```mermaid
-flowchart LR
-    A["Previous result"] --> B["Arithmetic Unit"]
-    C["New operand"] --> B
-    B --> D["Output MUX"]
-    A --> E["Memory Register"]
-    E --> D
-    D --> F["Output"]
-    F --> A
-```
-
-### Simulation Waveform and Pipeline Diagram
-
-![Lab 12 - Calculator with Memory](lab12.webp)
+![Calculator with Memory](lab12.webp)
 
 ### Observation
 
-An additional memory register is introduced into the calculator to retain and recall an earlier value.
+An additional memory register is introduced into the calculator to retain a previously calculated value.
 
-The captured implementation uses opcode `100` for both the memory write and recall conditions.
+The memory value is connected to the output selection logic, providing a memory recall path.
 
-To implement separate memory store and recall operations, the proposed correction is to use opcode `101` for writing:
+In the captured implementation, opcode `100` is used for both the memory write and recall conditions.
+
+To implement separate store and recall operations, the following correction is proposed:
 
 ```text
 $mem[31:0] = $reset ? 0 :
@@ -1198,26 +1245,26 @@ $mem[31:0] = $reset ? 0 :
                                    >>2$mem;
 ```
 
-Opcode `100` remains the recall operation.
+Opcode `100` remains the recall operation, while opcode `101` becomes the store operation.
 
-The suggested correction requires further simulation and proper validity qualification before confirming independent store and recall functionality.
+The corrected memory behavior requires further simulation and proper validity qualification.
 
 ---
 
 # 12. Behavioral Hierarchy
 
-Behavioral hierarchy in TL-Verilog allows related hardware structures to be grouped and repeated.
+Behavioral hierarchy allows related hardware structures to be grouped into individual scopes.
 
-A behavioral hierarchy scope is represented using `/`.
+In TL-Verilog, behavioral hierarchy is represented using `/`.
 
-For example:
+### Example
 
 ```text
 /calculator
    $sum = $a + $b;
 ```
 
-Indexed behavioral scopes can be used to create multiple instances of similar logic.
+Indexed behavioral hierarchy allows multiple instances of similar hardware structures to be represented using a common description.
 
 ```text
 /coord[1:0]
@@ -1227,11 +1274,11 @@ This represents two coordinate instances.
 
 ## Advantages
 
-- Avoids repeated hardware descriptions.
-- Simplifies complex digital designs.
-- Allows efficient organization of signals.
-- Supports repeated structures.
-- Can be used to describe register files and processing arrays.
+- Reduces repetitive hardware descriptions.
+- Improves code organization.
+- Simplifies large hardware structures.
+- Supports repeated logic blocks.
+- Provides a foundation for array-based memory structures.
 
 ## Hierarchical Pythagorean Example
 
@@ -1249,15 +1296,17 @@ This represents two coordinate instances.
       $cc[4:0] = sqrt($cc_sq);
 ```
 
-This conceptual example uses two repeated coordinate scopes to calculate squared values. The results are combined in a later pipeline stage.
+This conceptual example uses two repeated coordinate scopes to perform the square calculations.
+
+The individual results are combined in a subsequent pipeline stage.
 
 ---
 
 # 13. Arrays and Multi-Entry Memory
 
-Arrays allow multiple values to be stored in separate memory locations.
+Arrays are used to store multiple values in separate memory locations.
 
-A single-value memory calculator can be extended to an eight-entry memory calculator using behavioral hierarchy.
+The single-value calculator memory can be extended to an eight-entry memory using indexed behavioral hierarchy.
 
 ## Eight-Entry Memory Architecture
 
@@ -1269,73 +1318,78 @@ flowchart LR
     M --> D["Read Data"]
 ```
 
-An eight-entry memory requires a three-bit address.
+An eight-entry memory requires three address bits.
 
 $$
 2^3=8
 $$
 
-If each entry stores 32 bits:
+Each location stores 32 bits.
 
 $$
-Memory\ capacity=8\times32=256\ bits
+Memory\ Capacity=8\times32=256\ bits
 $$
 
-## Important Memory Signals
+## Memory Interface Signals
 
 | Signal | Description |
 |---|---|
 | wr_en | Write enable |
 | rd_en | Read enable |
-| wr_data | Data to be written |
 | wr_index | Write address |
 | rd_index | Read address |
-| rd_data | Data read from memory |
+| wr_data | Write data |
+| rd_data | Read data |
 
-Each memory entry updates only when its address matches the selected write address and the write operation is enabled.
+## Working
 
-Otherwise, its previously stored value is retained.
+- The write-enable signal controls memory writing.
+- The write address selects the memory location.
+- The write data is stored in the selected location.
+- The read address selects the memory location to retrieve.
+- Other memory locations retain their previously stored values.
 
-Behavioral hierarchy and multi-entry memory are additional workshop theory and possible extensions of Lab 12. Separate implementation screenshots are not included for these topics.
-
----
-
-# Lab Work Summary
-
-| Lab | Experiment |
-|---|---|
-| Lab 1 | Makerchip IDE and Pythagorean Pipeline |
-| Lab 2 | Basic Logic Gates |
-| Lab 3 | Vector Addition |
-| Lab 4 | Vector Multiplexer |
-| Lab 5 | Combinational Calculator |
-| Lab 6 | Free-Running Counter |
-| Lab 7 | Sequential Calculator |
-| Lab 8 | Error Detection Pipeline |
-| Lab 9 | Pipelined Calculator and Counter |
-| Lab 10 | Two-Cycle Calculator |
-| Lab 11 | Calculator with Validity |
-| Lab 12 | Calculator with Memory |
+Behavioral hierarchy and multi-entry memory are additional workshop theory and extensions of the single-value memory calculator. No separate simulation screenshots are included for these extensions.
 
 ---
 
-# Learning Outcomes
+# 14. Lab Work Summary
 
-Through the Day 3 workshop, I gained an understanding of:
+| Lab | Experiment | Screenshot |
+|---|---|---|
+| Lab 1 | Makerchip IDE and Pythagorean Pipeline | [View](lab1.webp) |
+| Lab 2 | Basic Logic Gates | [View](lab2.webp) |
+| Lab 3 | Vector Addition | [View](lab3.webp) |
+| Lab 4 | Vector Multiplexer | [View](lab4.webp) |
+| Lab 5 | Combinational Calculator | [View](lab5.webp) |
+| Lab 6 | Free-Running Counter | [View](lab6.webp) |
+| Lab 7 | Sequential Calculator | [View](lab7.webp) |
+| Lab 8 | Error Detection Pipeline | [View](lab8.webp) |
+| Lab 9 | Pipelined Calculator and Counter | [View](lab9.webp) |
+| Lab 10 | Two-Cycle Calculator | [View](lab10.webp) |
+| Lab 11 | Calculator with Validity | [View](lab11.webp) |
+| Lab 12 | Calculator with Memory | [View](lab12.webp) |
+
+---
+
+# 15. Learning Outcomes
+
+Through the Day 3 workshop, I gained knowledge of:
 
 - Digital logic design using TL-Verilog.
-- Implementation of basic combinational circuits.
-- Vector arithmetic and multiplexer design.
-- Sequential logic and feedback-based circuits.
-- Counter and calculator implementation.
-- Pipeline architecture and timing abstraction.
-- Retiming and pipeline signal alignment.
+- Implementation of basic logic gates.
+- Vector arithmetic and multiplexers.
+- Combinational and sequential calculations.
+- Counter implementation using feedback.
+- Pipeline architecture and signal staging.
+- Timing-abstract modeling and retiming.
 - Error propagation across pipeline stages.
-- Validity-based hardware design.
-- Clock gating and low-power design concepts.
-- Memory and behavioral hierarchy.
+- Two-cycle calculator design.
+- Validity and clock-gating concepts.
+- State and memory management.
+- Behavioral hierarchy and memory arrays.
 
-These concepts provide a foundation for developing a RISC-V processor using TL-Verilog.
+These concepts provide the foundation for implementing a RISC-V processor microarchitecture using TL-Verilog.
 
 ---
 
@@ -1347,9 +1401,4 @@ These concepts provide a foundation for developing a RISC-V processor using TL-V
 - Makerchip Waveform Viewer
 - GitHub
 
----
-
-
----
-
-**Day 3: From Basic Digital Logic to Pipelined Hardware Design using TL-Verilog.**
+**Day 3 – Digital Logic Design using TL-Verilog and Makerchip**
