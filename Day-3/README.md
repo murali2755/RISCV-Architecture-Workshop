@@ -2,9 +2,9 @@
 
 ## RISC-V Architecture Workshop
 
-Day 3 focuses on the fundamentals of digital logic design using Transaction-Level Verilog (TL-Verilog) and the Makerchip IDE.
+Day 3 focuses on digital logic design using Transaction-Level Verilog (TL-Verilog) and the Makerchip IDE.
 
-The workshop covers combinational logic, sequential logic, pipelining, timing-abstract modeling, validity, clock gating, behavioral hierarchy and memory design. These concepts provide the foundation for developing a RISC-V processor using TL-Verilog.
+The workshop covers combinational logic, sequential logic, pipelining, timing-abstract modeling, retiming, validity, clock gating, behavioral hierarchy and memory design. These concepts form the foundation for implementing a RISC-V processor using TL-Verilog.
 
 ---
 
@@ -13,16 +13,17 @@ The workshop covers combinational logic, sequential logic, pipelining, timing-ab
 - Introduction to TL-Verilog
 - Introduction to Makerchip IDE
 - Combinational Logic
+- Adders and Vector Operations
+- Multiplexers
+- Combinational Calculator
 - Sequential Logic
 - Pipelining
-- Timing-Abstract Modeling
-- Retiming
+- Timing-Abstract Modeling and Retiming
 - Validity and Clock Gating
 - State and Memory
 - Behavioral Hierarchy and Arrays
 - Lab Implementations
 - Learning Outcomes
-- References
 
 ---
 
@@ -32,7 +33,7 @@ Transaction-Level Verilog (TL-Verilog or TLV) is a hardware description methodol
 
 In conventional Verilog, the designer manually specifies registers, clocked blocks and intermediate signals. TL-Verilog simplifies this process by allowing the designer to specify pipeline stages and signal relationships.
 
-The TL-Verilog compiler generates the required staging logic.
+The TL-Verilog compiler automatically generates the required staging logic.
 
 ## Advantages of TL-Verilog
 
@@ -40,7 +41,7 @@ The TL-Verilog compiler generates the required staging logic.
 - Simplifies pipeline implementation.
 - Supports timing-abstract modeling.
 - Makes retiming easier.
-- Improves readability and maintainability.
+- Improves code readability and maintainability.
 - Provides automatic signal alignment.
 - Supports validity-based design.
 - Provides opportunities for automatic clock gating.
@@ -82,7 +83,9 @@ The TL-Verilog compiler generates the required staging logic.
       $result[31:0] = $sum * 2;
 ```
 
-The addition is performed in pipeline stage @1, while multiplication is performed in stage @2. The compiler automatically generates the required staging.
+The addition is performed in pipeline stage @1, while multiplication is performed in stage @2.
+
+The compiler automatically generates the required staging registers.
 
 ---
 
@@ -90,7 +93,7 @@ The addition is performed in pipeline stage @1, while multiplication is performe
 
 Makerchip is an online hardware development and simulation platform that supports Verilog and TL-Verilog.
 
-It provides an integrated environment for developing digital circuits, compiling designs, visualizing hardware structures and analyzing simulation waveforms.
+It provides an integrated environment for writing hardware descriptions, compiling designs, visualizing hardware structures and analyzing simulation waveforms.
 
 Makerchip IDE: https://makerchip.com/ide/
 
@@ -126,7 +129,9 @@ Makerchip IDE: https://makerchip.com/ide/
    endmodule
 ```
 
-The Makerchip module provides the necessary simulation environment. The passed and failed signals control simulation termination. A cycle-count-based passed condition alone does not verify functional correctness.
+The Makerchip module provides the necessary simulation environment.
+
+The passed and failed signals control simulation termination. A cycle-count-based passed condition alone does not verify functional correctness.
 
 ---
 
@@ -190,17 +195,17 @@ Consider a = 3 and b = 4.
 
 Therefore, the expected output is 5.
 
-### Makerchip Pipeline Diagram and Waveform
-
-![Pythagorean Pipeline](lab1.webp)
-
 ### Observation
 
 The diagram represents the different pipeline stages and connections between the signals.
 
 Selecting a signal highlights its corresponding representation in the code, diagram and waveform.
 
-The screenshot documents Makerchip exploration and previously generated views; the captured log also indicates a compiler diagnostic.
+The screenshot documents Makerchip exploration and previously generated views. The captured log also indicates a compiler diagnostic.
+
+### Makerchip Pipeline Diagram and Waveform
+
+![Pythagorean Pipeline](./lab1.png)
 
 ---
 
@@ -208,7 +213,7 @@ The screenshot documents Makerchip exploration and previously generated views; t
 
 A combinational circuit is a digital circuit whose output depends only on its present input values.
 
-It does not store previous inputs or outputs.
+It does not store previous input or output values.
 
 ## Examples
 
@@ -296,15 +301,15 @@ $reset = *reset;
    $out = ($a & $b) | (!$a & !$b);
 ```
 
-### Simulation Waveforms
-
-![Basic Logic Gates](lab2.webp)
-
 ### Observation
 
 The different logic gates are implemented using separate behavioral hierarchy scopes.
 
 The input and output waveforms can be compared with their respective truth tables.
+
+### Simulation Waveforms
+
+![Basic Logic Gates](./lab2.png)
 
 ---
 
@@ -404,10 +409,6 @@ $$
 
 Therefore, five bits are required to represent the complete result.
 
-### Simulation Waveform
-
-![Vector Addition](lab3.webp)
-
 ### Verification
 
 From the highlighted waveform:
@@ -434,6 +435,10 @@ Binary representation:
 ```
 
 Hence, the theoretical result matches the simulated result.
+
+### Simulation Waveform
+
+![Vector Addition](./lab3.png)
 
 ---
 
@@ -482,10 +487,6 @@ To implement an 8-bit 2:1 multiplexer using TL-Verilog.
 - When `$sel = 1`, input 1 is selected.
 - When `$sel = 0`, input 2 is selected.
 
-### Simulation Waveform
-
-![Vector Multiplexer](lab4.webp)
-
 ### Verification
 
 From the highlighted waveform:
@@ -499,11 +500,15 @@ From the highlighted waveform:
 
 Since the select signal is 1, input 1 is transferred to the output.
 
+### Simulation Waveform
+
+![Vector Multiplexer](./lab4.png)
+
 ---
 
 # 6. Combinational Calculator
 
-A combinational calculator performs arithmetic operations depending on the present input operands and the operation-select signal.
+A combinational calculator performs arithmetic operations depending on the present input operands and operation-select signal.
 
 It consists of arithmetic circuits and a multiplexer used to select the required result.
 
@@ -560,21 +565,21 @@ $reset = *reset;
                                       $div;
 ```
 
-### Simulation Waveform
-
-![Combinational Calculator](lab5.webp)
-
 ### Observation
 
 Random 4-bit inputs are assigned to 32-bit operands. The arithmetic operations are performed and the corresponding result is selected using a 2-bit selection signal.
 
 Division by zero is handled by assigning zero to the division result.
 
+### Simulation Waveform
+
+![Combinational Calculator](./lab5.png)
+
 ---
 
 # 7. Sequential Logic
 
-A sequential circuit is a digital circuit whose output depends on the current inputs and the previously stored state.
+A sequential circuit is a digital circuit whose output depends on the current inputs and previously stored state.
 
 Sequential circuits use memory elements such as flip-flops and registers.
 
@@ -675,15 +680,15 @@ $counter[4:0] = $reset ? 0 :
 | 31 | 31 |
 | 32 | 0 |
 
-### Simulation Waveform
-
-![Free Running Counter](lab6.webp)
-
 ### Observation
 
 The waveform shows the counter initialized to zero during reset and incrementing after reset is released.
 
 Since the counter consists of five bits, it repeats after 32 counts.
+
+### Simulation Waveform
+
+![Free Running Counter](./lab6.png)
 
 ---
 
@@ -733,10 +738,6 @@ $val1[31:0] = >>1$out;
 
 The previous result is used as the first operand for the current calculation.
 
-### Simulation Waveform
-
-![Sequential Calculator](lab7.webp)
-
 ### Observation
 
 The waveform represents the feedback operand, second operand, operation selection and arithmetic results.
@@ -744,6 +745,10 @@ The waveform represents the feedback operand, second operand, operation selectio
 The calculator exhibits sequential behavior because its current output depends on an earlier output.
 
 Division by zero requires an additional guard in this recorded implementation.
+
+### Simulation Waveform
+
+![Sequential Calculator](./lab7.png)
 
 ---
 
@@ -882,10 +887,6 @@ flowchart LR
     F["Division by Zero"] --> E
 ```
 
-### Makerchip Pipeline Diagram
-
-![Error Detection Pipeline](lab8.webp)
-
 ### Observation
 
 Error information generated at earlier pipeline stages is propagated to subsequent stages.
@@ -893,6 +894,10 @@ Error information generated at earlier pipeline stages is propagated to subseque
 The final error signal combines the error conditions associated with the same transaction.
 
 The TL-Verilog compiler automatically generates the required signal staging.
+
+### Makerchip Pipeline Diagram
+
+![Error Detection Pipeline](./lab8.png)
 
 ---
 
@@ -926,10 +931,6 @@ To implement a sequential calculator and a free-running counter using an explici
       $cnt[4:0] = $reset ? 0 : (>>1$cnt + 1);
 ```
 
-### Pipeline Diagram and Simulation Waveform
-
-![Pipelined Calculator and Counter](lab9.webp)
-
 ### Observation
 
 The calculator and counter are organized inside the `|calc` pipeline at stage @1.
@@ -937,6 +938,10 @@ The calculator and counter are organized inside the `|calc` pipeline at stage @1
 The calculator uses feedback to obtain the previous output, while the counter increments after reset.
 
 The generated diagram shows the arithmetic units, selection logic and feedback connections.
+
+### Pipeline Diagram and Simulation Waveform
+
+![Pipelined Calculator and Counter](./lab9.png)
 
 ---
 
@@ -997,15 +1002,15 @@ When the valid signal is one bit wide, incrementing it alternates between 0 and 
 
 When reset is active or a transaction is invalid, the output is assigned zero.
 
-### Pipeline Diagram and Simulation Waveform
-
-![Two Cycle Calculator](lab10.webp)
-
 ### Observation
 
 The pipeline diagram shows the arithmetic operations at stage @1 and output selection at stage @2.
 
 The simulation waveform contains zero-valued output intervals associated with reset and invalid transactions.
+
+### Pipeline Diagram and Simulation Waveform
+
+![Two Cycle Calculator](./lab10.png)
 
 ---
 
@@ -1126,10 +1131,6 @@ To introduce validity-based arithmetic calculations into the two-cycle calculato
 | @1 | Validity-aware arithmetic operations |
 | @2 | Output selection |
 
-### Pipeline Diagram and Simulation Waveform
-
-![Calculator with Validity and Clock Gating Concept](lab11.webp)
-
 ### Observation
 
 The validity-or-reset signal controls the scope associated with arithmetic operations.
@@ -1137,6 +1138,10 @@ The validity-or-reset signal controls the scope associated with arithmetic opera
 Stage @2 in the captured implementation is outside the validity scope. Proper validity qualification at the output stage is necessary to ensure that invalid arithmetic values are not interpreted as meaningful outputs.
 
 This experiment demonstrates validity-aware design and potential clock-gating opportunities. Physical power savings were not measured.
+
+### Pipeline Diagram and Simulation Waveform
+
+![Calculator with Validity and Clock Gating](./lab11.png)
 
 ---
 
@@ -1192,8 +1197,6 @@ flowchart LR
 
 ### TL-Verilog Code
 
-Recorded lab implementation:
-
 ```text
 |calc
    @0
@@ -1225,19 +1228,15 @@ Recorded lab implementation:
                                          $val1;
 ```
 
-### Pipeline Diagram and Simulation Waveform
-
-![Calculator with Memory](lab12.webp)
-
 ### Observation
 
 An additional memory register is introduced into the calculator to retain a previously calculated value.
 
 The memory value is connected to the output selection logic, providing a memory recall path.
 
-In the captured implementation, opcode `100` is used for both the memory write and recall conditions.
+In the recorded implementation, opcode `100` is used for both memory write and recall.
 
-To implement separate store and recall operations, the following correction is proposed:
+To implement separate memory store and recall operations, the following correction is proposed:
 
 ```text
 $mem[31:0] = $reset ? 0 :
@@ -1247,7 +1246,11 @@ $mem[31:0] = $reset ? 0 :
 
 Opcode `100` remains the recall operation, while opcode `101` becomes the store operation.
 
-The corrected memory behavior requires further simulation and proper validity qualification.
+The corrected implementation requires further simulation and proper validity qualification.
+
+### Pipeline Diagram and Simulation Waveform
+
+![Calculator with Memory](./lab12.png)
 
 ---
 
@@ -1349,26 +1352,26 @@ $$
 - The read address selects the memory location to retrieve.
 - Other memory locations retain their previously stored values.
 
-Behavioral hierarchy and multi-entry memory are additional workshop theory and extensions of the single-value memory calculator. No separate simulation screenshots are included for these extensions.
+Behavioral hierarchy and multi-entry memory are additional workshop theory and extensions of the single-value memory calculator. Separate simulation screenshots are not included for these extensions.
 
 ---
 
 # 14. Lab Work Summary
 
-| Lab | Experiment | Screenshot |
-|---|---|---|
-| Lab 1 | Makerchip IDE and Pythagorean Pipeline | [View](lab1.webp) |
-| Lab 2 | Basic Logic Gates | [View](lab2.webp) |
-| Lab 3 | Vector Addition | [View](lab3.webp) |
-| Lab 4 | Vector Multiplexer | [View](lab4.webp) |
-| Lab 5 | Combinational Calculator | [View](lab5.webp) |
-| Lab 6 | Free-Running Counter | [View](lab6.webp) |
-| Lab 7 | Sequential Calculator | [View](lab7.webp) |
-| Lab 8 | Error Detection Pipeline | [View](lab8.webp) |
-| Lab 9 | Pipelined Calculator and Counter | [View](lab9.webp) |
-| Lab 10 | Two-Cycle Calculator | [View](lab10.webp) |
-| Lab 11 | Calculator with Validity | [View](lab11.webp) |
-| Lab 12 | Calculator with Memory | [View](lab12.webp) |
+| Lab | Experiment |
+|---|---|
+| Lab 1 | Makerchip IDE and Pythagorean Pipeline |
+| Lab 2 | Basic Logic Gates |
+| Lab 3 | Vector Addition |
+| Lab 4 | Vector Multiplexer |
+| Lab 5 | Combinational Calculator |
+| Lab 6 | Free-Running Counter |
+| Lab 7 | Sequential Calculator |
+| Lab 8 | Error Detection Pipeline |
+| Lab 9 | Pipelined Calculator and Counter |
+| Lab 10 | Two-Cycle Calculator |
+| Lab 11 | Calculator with Validity |
+| Lab 12 | Calculator with Memory |
 
 ---
 
@@ -1401,4 +1404,5 @@ These concepts provide the foundation for implementing a RISC-V processor microa
 - Makerchip Waveform Viewer
 - GitHub
 
+---
 **Day 3 – Digital Logic Design using TL-Verilog and Makerchip**
